@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PROJECT: PRITHVI — Cosmic Birthday Experience</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #02030a;
+      --gold: #fbbf24;
+      --amber: #f97316;
+      --cyan: #38bdf8;
+      --violet: #a855f7;
+      --glass: rgba(8, 12, 26, 0.78);
+      --border: rgba(251, 191, 36, 0.32);
+    }
+
+    body {
+      background: var(--bg);
+      color: #f8fafc;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      position: relative;
+      touch-action: none;
+    }
+
+    #space-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+    }
+
+    /* TOP GLOBAL BAR */
+    .top-bar {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .mission-tag {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #7dd3fc;
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+      animation: blink 1.2s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.25; } }
+
+    .audio-btn {
+      background: var(--glass);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+      display: none;
+    }
+
+    /* SHARED BUTTONS */
+    .cosmic-btn {
+      background: linear-gradient(135deg, #f59e0b, #ea580c, #db2777);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(249, 115, 22, 0.55);
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .cosmic-btn:hover { transform: scale(1.05); box-shadow: 0 0 42px rgba(251, 191, 36, 0.8); }
+    .cosmic-btn:active { transform: scale(0.96); }
+
+    .ghost-btn {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.16s;
+    }
+    .ghost-btn:hover { background: rgba(56, 189, 248, 0.22); border-color: #7dd3fc; }
+
+    /* STAGE 0: RADAR TERMINAL */
+    #ui-boot {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      transition: opacity 0.6s ease;
+    }
+    #ui-boot.hidden { opacity: 0; pointer-events: none; }
+
+    .terminal-card {
+      width: min(470px, 94vw);
+      background: rgba(5, 10, 24, 0.84);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 0 45px rgba(56, 189, 248, 0.18), inset 0 0 24px rgba(56, 189, 248, 0.06);
+      backdrop-filter: blur(12px);
+      text-align: center;
+    }
+
+    .radar-ring {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.35);
+    }
+    .radar-ring::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1px dashed rgba(56, 189, 248, 0.6);
+      animation: spinSlow 9s linear infinite;
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+    .boot-log {
+      font-family: ui-monospace, 'Cascadia Code', monospace;
+      font-size: 0.78rem;
+      color: #7dd3fc;
+      text-align: left;
+      background: rgba(2, 6, 18, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px 14px;
+      line-height: 1.75;
+      margin: 14px 0 20px;
+      min-height: 122px;
+    }
+    .boot-log .gold { color: #fbbf24; font-weight: 700; }
+    .boot-log .green { color: #34d399; }
+
+    /* STAGE 1: PLANET EXPLORER HUD */
+    #ui-planet {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 64px 14px 18px;
+    }
+    #ui-planet.show { display: flex; }
+
+    .planet-header {
+      text-align: center;
+      animation: fadeDown 0.9s ease;
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .planet-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.35rem, 5vw, 2.2rem);
+      font-weight: 900;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #fef08a, #f97316, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px rgba(251, 191, 36, 0.35);
+    }
+    .planet-sub {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .sat-dock {
+      pointer-events: auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 680px;
+      background: rgba(5, 9, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      padding: 10px 12px;
+      border-radius: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .sat-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s;
+    }
+    .sat-btn:hover { background: rgba(251, 191, 36, 0.16); border-color: var(--gold); transform: translateY(-2px); }
+    .sat-btn.done { border-color: #34d399; color: #a7f3d0; }
+    .sat-btn.final-go {
+      background: linear-gradient(135deg, #f59e0b, #db2777);
+      border-color: #fef08a;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.55);
+      animation: pulseSoft 1.5s infinite;
+    }
+    @keyframes pulseSoft { 50% { transform: scale(1.04); } }
+
+    /* SATELLITE POPUP MODAL */
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 14, 0.78);
+      backdrop-filter: blur(10px);
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-wrap.open { display: flex; }
+
+    .modal-card {
+      width: min(540px, 95vw);
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(14, 20, 42, 0.96), rgba(6, 9, 22, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 20px;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(251, 191, 36, 0.18);
+      position: relative;
+      animation: popIn 0.28s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .modal-head h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+    .close-x {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* Timeline Memories */
+    .mem-list { display: flex; flex-direction: column; gap: 12px; }
+    .mem-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 3px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .mem-year { font-family: 'Orbitron', sans-serif; font-size: 0.7rem; color: var(--cyan); letter-spacing: 1px; }
+    .mem-title { font-weight: 700; font-size: 0.95rem; margin: 3px 0 4px; color: #fff; }
+    .mem-desc { font-size: 0.83rem; color: #cbd5e1; line-height: 1.55; }
+    .mem-photo {
+      width: 100%;
+      max-height: 210px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* Legend Stats */
+    .stat-box { display: flex; flex-direction: column; gap: 12px; }
+    .stat-row { display: flex; flex-direction: column; gap: 5px; }
+    .stat-top { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; }
+    .stat-top b { color: var(--gold); }
+    .stat-bar {
+      height: 9px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .stat-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #fbbf24);
+      width: 0%;
+      transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .ach-badge {
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #bae6fd;
+      font-weight: 600;
+    }
+
+    /* Flip Cards */
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .flip-card { height: 130px; perspective: 900px; cursor: pointer; }
+    .flip-inner {
+      width: 100%; height: 100%; position: relative;
+      transform-style: preserve-3d; transition: transform 0.6s;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      border-radius: 14px; padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .flip-front {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .flip-front span { font-size: 1.7rem; margin-bottom: 5px; }
+    .flip-front b { font-size: 0.82rem; color: #fef08a; }
+    .flip-back {
+      background: linear-gradient(135deg, #1d4ed8, #7e22ce);
+      transform: rotateY(180deg);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* STAGE 2: CONSTELLATION + REAL MIC CAKE */
+    #ui-cake {
+      position: fixed;
+      inset: 0;
+      z-index: 18;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 16px 14px 22px;
+      pointer-events: none;
+    }
+    #ui-cake.show { display: flex; }
+
+    .constellation-tip {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      color: #94a3b8;
+      background: rgba(4, 8, 20, 0.65);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      white-space: nowrap;
+    }
+
+    .cake-panel {
+      pointer-events: auto;
+      width: min(460px, 95vw);
+      background: rgba(6, 10, 24, 0.8);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 22px;
+      padding: 18px 16px;
+      backdrop-filter: blur(12px);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      box-shadow: 0 12px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Holographic Neon Cake */
+    .holo-cake {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 16px;
+    }
+    .candles-row {
+      display: flex;
+      gap: 28px;
+      margin-bottom: -4px;
+      z-index: 3;
+    }
+    .candle {
+      width: 14px;
+      height: 44px;
+      background: linear-gradient(180deg, #fef08a, #f97316);
+      border-radius: 4px 4px 0 0;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+    }
+    .flame {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 26px;
+      background: radial-gradient(circle at 50% 72%, #fff 12%, #fef08a 45%, #f97316 85%);
+      border-radius: 50% 50% 35% 35%;
+      box-shadow: 0 0 22px #f97316, 0 0 40px #fbbf24;
+      animation: flameFlicker 0.2s infinite alternate;
+      transition: transform 0.2s, opacity 0.25s;
+    }
+    .candle.out .flame { opacity: 0; transform: translateX(-50%) scale(0); }
+    @keyframes flameFlicker {
+      from { transform: translateX(-50%) scale(0.94) rotate(-3deg); }
+      to { transform: translateX(-50%) scale(1.08) rotate(3deg); }
+    }
+
+    .tier1 {
+      width: 160px; height: 42px;
+      background: linear-gradient(180deg, #38bdf8, #1d4ed8);
+      border-radius: 12px 12px 4px 4px;
+      box-shadow: inset 0 7px 0 #e0f2fe, 0 0 20px rgba(56, 189, 248, 0.45);
+    }
+    .tier2 {
+      width: 215px; height: 52px;
+      background: linear-gradient(180deg, #a855f7, #581c87);
+      border-radius: 10px;
+      box-shadow: inset 0 7px 0 #f3e8ff, 0 0 24px rgba(168, 85, 247, 0.45);
+    }
+    .cake-base {
+      width: 255px; height: 9px;
+      background: linear-gradient(90deg, transparent, #fbbf24, transparent);
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    .mic-meter {
+      width: 180px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      display: none;
+    }
+    .mic-meter.show { display: block; }
+    .mic-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #fbbf24, #ef4444);
+      transition: width 0.05s linear;
+    }
+
+    /* STAGE 3: FINAL LETTER & VIP PASS */
+    #ui-final {
+      position: fixed;
+      inset: 0;
+      z-index: 22;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px 14px 20px;
+      pointer-events: none;
+    }
+    #ui-final.show { display: flex; }
+
+    .letter-shell {
+      pointer-events: auto;
+      width: min(560px, 95vw);
+      max-height: 62dvh;
+      overflow-y: auto;
+      background: rgba(6, 10, 24, 0.86);
+      border: 1px solid rgba(251, 191, 36, 0.48);
+      border-radius: 20px;
+      padding: 20px 20px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 16px 55px rgba(0, 0, 0, 0.75), 0 0 32px rgba(251, 191, 36, 0.16);
+      animation: popIn 0.55s ease;
+    }
+
+    .letter-tag {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .letter-body {
+      font-size: 0.92rem;
+      line-height: 1.75;
+      color: #f1f5f9;
+      white-space: pre-line;
+      min-height: 90px;
+    }
+    .final-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .flip-grid { grid-template-columns: 1fr; }
+      .flip-card { height: 105px; }
+      .sat-btn { padding: 8px 10px; font-size: 0.74rem; }
+      .letter-shell { max-height: 58dvh; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="space-canvas"></canvas>
+
+  <!-- TOP HUD -->
+  <div class="top-bar">
+    <div class="mission-tag"><span class="pulse-dot"></span><span id="hud-phase">DEEP SPACE RADAR</span></div>
+    <button class="audio-btn" id="btn-audio">🔊 Sound: ON</button>
+  </div>
+
+  <!-- STAGE 0: RADAR TERMINAL -->
+  <section id="ui-boot">
+    <div class="terminal-card">
+      <div class="radar-ring"><span style="font-size:2rem">🌍</span></div>
+      <h1 style="font-family:'Orbitron',sans-serif; font-size:1.15rem; letter-spacing:2px; color:#fbbf24;">PROJECT: PRITHVI</h1>
+      <p style="font-size:0.78rem; color:#94a3b8; margin-top:4px;">Classified Cosmic Transmission • Dec 3</p>
+
+      <div class="boot-log" id="boot-log"></div>
+
+      <button class="cosmic-btn" id="btn-warp" style="opacity:0.35; pointer-events:none;">
+        🚀 INITIATE WARP JUMP
+      </button>
+    </div>
+  </section>
+
+  <!-- STAGE 1: 3D PLANET PRITHVI -->
+  <section id="ui-planet">
+    <div class="planet-header">
+      <h1 class="planet-title">PLANET PRITHVI</h1>
+      <p class="planet-sub">Planet ko ungli/mouse se 360° ghuma kar dekho • Neeche se Satellites unlock karo 🛰️</p>
+    </div>
+
+    <div class="sat-dock">
+      <button class="sat-btn" data-sat="0">🛰️ Bachpan Ki Yaadein</button>
+      <button class="sat-btn" data-sat="1">📊 Legend Stats</button>
+      <button class="sat-btn" data-sat="2">⚡ Roast & Truth</button>
+      <button class="sat-btn final-go" id="btn-go-cake">🎂 Birthday Supernova →</button>
+    </div>
+  </section>
+
+  <!-- SATELLITE MODAL -->
+  <div class="modal-wrap" id="sat-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title">SATELLITE DATA</h2>
+        <button class="close-x" id="btn-close-modal">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- STAGE 2: STAR CONSTELLATION + REAL MIC CAKE -->
+  <section id="ui-cake">
+    <div class="constellation-tip">✨ Upar sitaaron par ungli/mouse ghuma kar dekho!</div>
+
+    <div class="cake-panel">
+      <h2 style="font-family:'Orbitron',sans-serif; font-size:0.98rem; color:#fbbf24; letter-spacing:1.2px;" id="cake-title">
+        WISH MAANGO AUR CANDLES BUJHAO!
+      </h2>
+      <p style="font-size:0.78rem; color:#cbd5e1;" id="cake-sub">
+        Phone/PC ke mic par <b>asli phoonk maaro</b> ya seedha candles par tap karo 🕯️
+      </p>
+
+      <div class="holo-cake">
+        <div class="candles-row" id="candles-row">
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+        </div>
+        <div class="tier1"></div>
+        <div class="tier2"></div>
+        <div class="cake-base"></div>
+      </div>
+
+      <div class="mic-meter" id="mic-meter"><div class="mic-fill" id="mic-fill"></div></div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+        <button class="cosmic-btn" id="btn-mic" style="padding:10px 20px; font-size:0.76rem;">🎤 Mic Se Phoonk Maaro</button>
+        <button class="ghost-btn" id="btn-back-planet">🪐 3D Planet</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: TIME CAPSULE LETTER + VIP PASS -->
+  <section id="ui-final">
+    <div class="letter-shell">
+      <div class="letter-tag">💌 TIME CAPSULE MESSAGE — FROM BACHPAN KA BHAI</div>
+      <div class="letter-body" id="letter-body"></div>
+
+      <div class="final-actions">
+        <button class="cosmic-btn" id="btn-cert" style="padding:10px 18px; font-size:0.74rem;">🎫 Download VIP Birthday Pass</button>
+        <button class="ghost-btn" id="btn-more-fw">🎆 Supernova Fireworks</button>
+        <button class="ghost-btn" id="btn-return-3d">🪐 Explore Planet Again</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================================
+    // 👇 SIRF IS SECTION KO EDIT KARKE APNE HISAAB SE PERSONALIZE KARO 👇
+    // =========================================================================
+    const PRITHVI_CONFIG = {
+      friendName: "Prithvi",
+      yourName: "Harsh", // <-- Yahan apna asli naam likh dena!
+      birthdayDate: "3 DECEMBER 2026",
+
+      // 1. Bachpan Ki Yaadein (Agar photo lagani ho toh GitHub mein photo1.jpg upload karke neeche photo: "photo1.jpg" likh dena)
+      memories: [
+        {
+          year: "CHAPTER 01 • BACHPAN",
+          title: "Jahan Se Sab Shuru Hua",
+          desc: "school ke din aur bina matlab ki bakchodi — sach bolun toh tere bina bachpan aadha adhoora hota bhai.",
+          photo: "" // Optional: "photo1.jpg"
+        },
+        {
+          year: "CHAPTER 02 • GROWING UP",
+          title: "Har Mushkil Mein Saath",
+          desc: "Time badla, classes badli, log badle — par ek cheez kabhi nahi badli, aur wo hai apni dosti.",
+          photo: "" // Optional: "photo2.jpg"
+        },
+        {
+          year: "CHAPTER 03 • FUTURE",
+          title: "Abhi Toh Asli Story Baaki Hai",
+          desc: "Aane wale saal mein bade sapne poore karne hain, ghoomna hai aur saath mein level-up karna hai. Hamesha aise hi chamakta reh!",
+          photo: ""
+        }
+      ],
+
+      // 2. Legend Stats
+      stats: [
+        { label: "Brotherhood & Loyalty", val: 100, text: "INFINITE ♾️" },
+        { label: "Childhood Bakchodi Level", val: 98, text: "9999+ 🔥" },
+        { label: "Vibe & Aura Check", val: 96, text: "S-RANK ⚡" },
+        { label: "Birthday Party Pending", val: 100, text: "100% COMPULSORY 🍕" }
+      ],
+      badges: ["🌍 Center of Universe", "🏆 Day-1 Homie", "⚡ Certified Legend", "🎂 Dec 3 King"],
+
+      // 3. Flip Cards (Tap karne par palat jate hain)
+      flipCards: [
+        { emoji: "🤡", front: "Honest Roast #1", back: "Bada ho gaya par harkatein aaj bhi bachpan wali hi hain — aur wahi best baat hai!" },
+        { emoji: "🤝", front: "Real Talk #2", back: "Duniya mein hazaar dost milte hain, par bachpan wale bhai ki jagah koi nahi le sakta." },
+        { emoji: "🍕", front: "Treat Alert #3", back: "Is website ko banane mein mehnat lagi hai — ab bina bahane ke mast party chahiye!" },
+        { emoji: "🚀", front: "Future Wish #4", back: "Bhagwan kare agle saal tu jo bhi aim kare, sab achieve ho jaye. Always rooting for you!" }
+      ],
+
+      // 4. Final Dil Se Letter
+      letter: `Happy Birthday, Prithvi! 🌍✨\n\nNaam hi Prithvi hai, toh socha is baar normal wish nahi balki tere naam par poora ek 3D planet aur universe bana kar bhejun!\n\nBachpan se lekar aaj tak jitni yaadein, hasi-mazaak aur pagalpan humne saath dekha hai, wo mere liye priceless hai. Zindagi mein chahe hum kahin bhi pahunch jayein, tu hamesha mera bhai rahega.\n\nAaj ka din full enjoy kar, hamesha khush reh aur apna best version ban. Happy Birthday once again, Legend! 🎂🔥\n\n— Harsh`
+    };
+    // =========================================================================
+
+    const canvas = document.getElementById('space-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = window.innerWidth, H = window.innerHeight;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      if (mode === 'cake' || mode === 'final') buildConstellationTargets();
+    }
+    window.addEventListener('resize', resize);
+
+    // Global Scene Modes: 'boot' | 'warp' | 'planet' | 'cake' | 'final'
+    let mode = 'boot';
+    let warpSpeed = 0.4;
+    let warpFlash = 0;
+
+    // =========================================
+    // 1. WEB AUDIO SYNTH SOUNDTRACK + SFX
+    // =========================================
+    let actx = null;
+    let soundOn = true;
+    let melodyTimer = null;
+
+    function ensureAudio() {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+    }
+
+    function playWarpSFX() {
+      if (!soundOn) return;
+      ensureAudio();
+      const now = actx.currentTime;
+      const osc = actx.createOscillator();
+      const osc2 = actx.createOscillator();
+      const g = actx.createGain();
+      osc.type = 'sawtooth';
+      osc2.type = 'sine';
+      osc.frequency.setValueAtTime(65, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 1.85);
+      osc2.frequency.setValueAtTime(110, now);
+      osc2.frequency.exponentialRampToValueAtTime(880, now + 1.85);
+
+      g.gain.setValueAtTime(0.01, now);
+      g.gain.linearRampToValueAtTime(0.16, now + 1.5);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 2.25);
+
+      const filter = actx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(300, now);
+      filter.frequency.exponentialRampToValueAtTime(3200, now + 1.9);
+
+      osc.connect(filter); osc2.connect(filter);
+      filter.connect(g); g.connect(actx.destination);
+      osc.start(now); osc2.start(now);
+      osc.stop(now + 2.3); osc2.stop(now + 2.3);
+    }
+
+    function playChime(freq = 660) {
+      if (!soundOn || !actx) return;
+      const now = actx.currentTime;
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(freq, now);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.25);
+      g.gain.setValueAtTime(0.11, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now); o.stop(now + 0.32);
+    }
+
+    function playSupernovaBoom() {
+      if (!soundOn || !actx) return;
+      const now = actx.currentTime;
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(140, now);
+      o.frequency.exponentialRampToValueAtTime(30, now + 0.7);
+      g.gain.setValueAtTime(0.38, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now); o.stop(now + 0.8);
+    }
+
+    const hbdNotes = [
+      [392, 0.28], [392, 0.14], [440, 0.42], [392, 0.42], [523.25, 0.42], [493.88, 0.8],
+      [392, 0.28], [392, 0.14], [440, 0.42], [392, 0.42], [587.33, 0.42], [523.25, 0.8],
+      [392, 0.28], [392, 0.14], [783.99, 0.42], [659.25, 0.42], [523.25, 0.42], [493.88, 0.42], [440, 0.7],
+      [698.46, 0.28], [698.46, 0.14], [659.25, 0.42], [523.25, 0.42], [587.33, 0.42], [523.25, 0.9]
+    ];
+
+    function playBirthdaySymphony() {
+      if (!soundOn) return;
+      ensureAudio();
+      let t = actx.currentTime + 0.08;
+      hbdNotes.forEach(([freq, dur]) => {
+        // Music-box bell + warm harmonic pad
+        const osc = actx.createOscillator();
+        const pad = actx.createOscillator();
+        const g = actx.createGain();
+        osc.type = 'triangle';
+        pad.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        pad.frequency.setValueAtTime(freq * 0.5, t);
+
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.11, t + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        osc.connect(g); pad.connect(g); g.connect(actx.destination);
+        osc.start(t); pad.start(t);
+        osc.stop(t + dur + 0.04); pad.stop(t + dur + 0.04);
+        t += dur + 0.04;
+      });
+      clearTimeout(melodyTimer);
+      melodyTimer = setTimeout(() => {
+        if (soundOn && (mode === 'cake' || mode === 'final')) playBirthdaySymphony();
+      }, (t - actx.currentTime) * 1000 + 1100);
+    }
+
+    document.getElementById('btn-audio').addEventListener('click', e => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+      if (!soundOn) {
+        clearTimeout(melodyTimer);
+        if (actx) actx.suspend();
+      } else {
+        if (actx) actx.resume();
+        if (mode === 'final') playBirthdaySymphony();
+      }
+    });
+
+    // =========================================
+    // 2. 3D STARFIELD, PLANET PRITHVI & RINGS
+    // =========================================
+    const stars = Array.from({ length: 340 }, () => ({
+      x: (Math.random() - 0.5) * 2000,
+      y: (Math.random() - 0.5) * 2000,
+      z: Math.random() * 1400 + 100,
+      col: ['#ffffff', '#bae6fd', '#fef08a', '#e9d5ff'][Math.floor(Math.random() * 4)]
+    }));
+
+    // Fibonacci 3D Sphere Points for Planet PRITHVI (Gold Continents + Deep Blue Ocean)
+    const planetPts = [];
+    const N_PLANET = 1050;
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N_PLANET; i++) {
+      const y = 1 - (i / (N_PLANET - 1)) * 2;
+      const radAtY = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = goldenAngle * i;
+      const x = Math.cos(theta) * radAtY;
+      const z = Math.sin(theta) * radAtY;
+
+      // Procedural Earth-like continent pattern
+      const lat = Math.asin(y);
+      const lon = Math.atan2(z, x);
+      const landNoise =
+        Math.sin(lat * 2.7 + 0.4) * Math.cos(lon * 2.1 - 0.5) +
+        0.55 * Math.sin(lon * 4.3 + lat * 3.1) +
+        0.35 * Math.cos(lat * 6.0 - lon * 3.5);
+      const isLand = landNoise > 0.14;
+      const isCity = isLand && landNoise > 0.62 && Math.random() > 0.35;
+
+      planetPts.push({
+        x, y, z,
+        isLand, isCity,
+        size: isCity ? 2.4 : isLand ? 1.85 : 1.15
+      });
+    }
+
+    // Sparkling Tilted Golden-Orange Orbital Ring
+    const ringPts = [];
+    for (let i = 0; i < 420; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 1.48 + Math.random() * 0.58;
+      const jitterY = (Math.random() - 0.5) * 0.08;
+      ringPts.push({
+        a, r, jitterY,
+        spd: (0.002 + Math.random() * 0.004),
+        size: Math.random() * 2.2 + 0.8,
+        hot: Math.random() > 0.35
+      });
+    }
+
+    // Orbiting 3D Satellites
+    const satOrbits = [
+      { label: 'SAT-01', angle: 0.4, r: 1.75, tilt: 0.35, color: '#38bdf8' },
+      { label: 'SAT-02', angle: 2.5, r: 1.88, tilt: -0.28, color: '#a855f7' },
+      { label: 'SAT-03', angle: 4.6, r: 1.68, tilt: 0.42, color: '#fbbf24' }
+    ];
+
+    let rotY = 0, rotX = 0.22;
+    let velY = 0.0055, velX = 0;
+    let isDragging = false, lastPX = 0, lastPY = 0;
+
+    // =========================================
+    // 3. INTERACTIVE STARDUST CONSTELLATION TEXT
+    // =========================================
+    let constParticles = [];
+    const pointer = { x: -999, y: -999, active: false };
+
+    function buildConstellationTargets() {
+      const off = document.createElement('canvas');
+      const ow = Math.min(720, Math.floor(W * 0.94));
+      const oh = Math.min(200, Math.floor(H * 0.34));
+      off.width = ow;
+      off.height = oh;
+      const g = off.getContext('2d');
+
+      g.clearRect(0, 0, ow, oh);
+      g.fillStyle = '#ffffff';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+
+      const f1 = Math.max(20, Math.floor(ow * 0.072));
+      const f2 = Math.max(30, Math.floor(ow * 0.135));
+      g.font = `900 ${f1}px Orbitron, sans-serif`;
+      g.fillText('HAPPY BIRTHDAY', ow / 2, oh * 0.28);
+      g.font = `900 ${f2}px Orbitron, sans-serif`;
+      g.fillText(PRITHVI_CONFIG.friendName.toUpperCase(), ow / 2, oh * 0.72);
+
+      const data = g.getImageData(0, 0, ow, oh).data;
+      const step = W < 600 ? 4 : 5;
+      const pts = [];
+      const offsetX = (W - ow) / 2;
+      const offsetY = H < 700 ? 74 : 88;
+
+      for (let y = 0; y < oh; y += step) {
+        for (let x = 0; x < ow; x += step) {
+          if (data[(y * ow + x) * 4 + 3] > 140) {
+            pts.push({ tx: offsetX + x, ty: offsetY + y, isName: y > oh * 0.48 });
+          }
+        }
+      }
+
+      // Cap to ~650 smooth glowing stars
+      const stride = Math.max(1, Math.ceil(pts.length / 650));
+      constParticles = [];
+      for (let i = 0; i < pts.length; i += stride) {
+        const p = pts[i];
+        constParticles.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: 0, vy: 0,
+          tx: p.tx, ty: p.ty,
+          col: p.isName ? (Math.random() > 0.3 ? '#fbbf24' : '#ffffff') : '#38bdf8',
+          sz: p.isName ? 2.4 : 1.8
+        });
+      }
+    }
+
+    // =========================================
+    // 4. SUPERNOVA FIREWORKS & SMOKE PARTICLES
+    // =========================================
+    let fxParticles = [];
+    const fwColors = ['#fbbf24', '#38bdf8', '#f472b6', '#a855f7', '#34d399', '#fb7185', '#ffffff'];
+
+    function spawnFirework(x, y, count = 65) {
+      const baseCol = fwColors[Math.floor(Math.random() * fwColors.length)];
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const spd = Math.random() * 7.2 + 1.8;
+        fxParticles.push({
+          x, y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          color: Math.random() > 0.35 ? baseCol : '#ffffff',
+          size: Math.random() * 3.4 + 1.5,
+          life: 1,
+          decay: Math.random() * 0.015 + 0.011,
+          grav: 0.075
+        });
+      }
+    }
+
+    function launchSupernovaShow() {
+      playSupernovaBoom();
+      for (let i = 0; i < 8; i++) {
+        setTimeout(() => {
+          spawnFirework(
+            W * (0.14 + Math.random() * 0.72),
+            H * (0.14 + Math.random() * 0.44),
+            72
+          );
+        }, i * 260);
+      }
+    }
+
+    // =========================================
+    // 5. MAIN 60 FPS COSMIC RENDER LOOP
+    // =========================================
+    function renderSpace() {
+      // Deep space background with subtle warp trail
+      ctx.fillStyle = mode === 'warp' ? 'rgba(2, 3, 12, 0.24)' : 'rgba(2, 3, 10, 0.55)';
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W / 2;
+      const cy = H / 2;
+
+      // 1. 3D Starfield / Hyperspace Warp
+      const spd = mode === 'warp' ? warpSpeed : 1.1;
+      for (const s of stars) {
+        const prevZ = s.z;
+        s.z -= spd;
+        if (s.z <= 12) {
+          s.x = (Math.random() - 0.5) * 2000;
+          s.y = (Math.random() - 0.5) * 2000;
+          s.z = 1400;
+          continue;
+        }
+        const sx = cx + (s.x / s.z) * 420;
+        const sy = cy + (s.y / s.z) * 420;
+
+        if (mode === 'warp') {
+          const px = cx + (s.x / prevZ) * 420;
+          const py = cy + (s.y / prevZ) * 420;
+          ctx.strokeStyle = s.col;
+          ctx.lineWidth = Math.max(1, (1 - s.z / 1400) * 3.2);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+        } else {
+          const r = Math.max(0.6, (1 - s.z / 1400) * 2.2);
+          ctx.fillStyle = s.col;
+          ctx.globalAlpha = Math.min(0.95, 1 - s.z / 1450);
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // 2. Interactive 3D Planet PRITHVI
+      if (mode === 'planet') {
+        if (!isDragging) {
+          rotY += velY;
+          rotX += velX;
+          velY += (0.0055 - velY) * 0.03;
+          velX *= 0.94;
+        }
+        const R = Math.min(W, H) * (W < 600 ? 0.27 : 0.25);
+        const pyCenter = cy - (W < 600 ? 22 : 10);
+
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+        // Ring tilt matrix (~24 deg)
+        const rTilt = 0.42;
+        const cosT = Math.cos(rTilt), sinT = Math.sin(rTilt);
+
+        // Compute Ring Points (split back & front)
+        const backRing = [], frontRing = [];
+        for (const rp of ringPts) {
+          rp.a += rp.spd;
+          const rx0 = Math.cos(rp.a) * rp.r;
+          const ry0 = rp.jitterY;
+          const rz0 = Math.sin(rp.a) * rp.r;
+
+          // Tilt ring
+          const ty = ry0 * cosT - rz0 * sinT;
+          const tz = ry0 * sinT + rz0 * cosT;
+          const tx = rx0;
+
+          // Apply slight user X rotation
+          const fy = ty * cosX - tz * sinX;
+          const fz = ty * sinX + tz * cosX;
+
+          const item = { sx: cx + tx * R, sy: pyCenter + fy * R, z: fz, size: rp.size, hot: rp.hot };
+          if (fz < 0) backRing.push(item); else frontRing.push(item);
+        }
+
+        // Draw Back Ring
+        for (const p of backRing) {
+          ctx.fillStyle = p.hot ? 'rgba(251, 146, 60, 0.72)' : 'rgba(56, 189, 248, 0.55)';
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Atmospheric Outer Glow Halo
+        const halo = ctx.createRadialGradient(cx, pyCenter, R * 0.85, cx, pyCenter, R * 1.42);
+        halo.addColorStop(0, 'rgba(251, 191, 36, 0.34)');
+        halo.addColorStop(0.45, 'rgba(56, 189, 248, 0.14)');
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cx, pyCenter, R * 1.42, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dark Cosmic Planet Core Sphere
+        const sphereGrad = ctx.createRadialGradient(cx - R * 0.3, pyCenter - R * 0.25, R * 0.1, cx, pyCenter, R);
+        sphereGrad.addColorStop(0, '#102246');
+        sphereGrad.addColorStop(0.65, '#070e24');
+        sphereGrad.addColorStop(1, '#02040c');
+        ctx.fillStyle = sphereGrad;
+        ctx.beginPath();
+        ctx.arc(cx, pyCenter, R, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Golden Fresnel Rim Border
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(cx, pyCenter, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 3D Surface Dots (Gold Continents + City Lights + Blue Oceans)
+        for (const pt of planetPts) {
+          // Rotate Y
+          const x1 = pt.x * cosY - pt.z * sinY;
+          const z1 = pt.x * sinY + pt.z * cosY;
+          // Rotate X
+          const y2 = pt.y * cosX - z1 * sinX;
+          const z2 = pt.y * sinX + z1 * cosX;
+
+          if (z2 < -0.05) continue; // Backface cull
+          const depth = (z2 + 0.1) / 1.1;
+          const px = cx + x1 * R;
+          const py = pyCenter + y2 * R;
+
+          if (pt.isCity) {
+            ctx.fillStyle = `rgba(255, 245, 190, ${depth})`;
+          } else if (pt.isLand) {
+            ctx.fillStyle = `rgba(249, 155, 32, ${depth * 0.92})`;
+          } else {
+            ctx.fillStyle = `rgba(56, 189, 248, ${depth * 0.36})`;
+          }
+          ctx.beginPath();
+          ctx.arc(px, py, pt.size * (0.65 + depth * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draw Front Sparkling Ring
+        for (const p of frontRing) {
+          ctx.fillStyle = p.hot ? 'rgba(254, 215, 102, 0.92)' : 'rgba(251, 113, 133, 0.78)';
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, p.size * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Orbiting Glowing Satellites
+        satOrbits.forEach(sat => {
+          sat.angle += 0.011;
+          const sx = cx + Math.cos(sat.angle) * R * sat.r;
+          const sy = pyCenter + Math.sin(sat.angle) * Math.sin(sat.tilt) * R * sat.r;
+          const sz = Math.sin(sat.angle);
+          if (sz > -0.2) {
+            ctx.save();
+            ctx.shadowColor = sat.color;
+            ctx.shadowBlur = 16;
+            ctx.fillStyle = sat.color;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = '700 9px Orbitron, sans-serif';
+            ctx.fillText(sat.label, sx + 9, sy + 3);
+            ctx.restore();
+          }
+        });
+      }
+
+      // 3. Interactive Stardust Constellation ("HAPPY BIRTHDAY PRITHVI")
+      if (mode === 'cake' || mode === 'final') {
+        for (const p of constParticles) {
+          // Spring toward letter target
+          p.vx += (p.tx - p.x) * 0.065;
+          p.vy += (p.ty - p.y) * 0.065;
+
+          // Scatter magically when pointer touches stars!
+          if (pointer.active) {
+            const dx = p.x - pointer.x;
+            const dy = p.y - pointer.y;
+            const d = Math.hypot(dx, dy);
+            if (d < 78 && d > 0.1) {
+              const force = (78 - d) * 0.24;
+              p.vx += (dx / d) * force;
+              p.vy += (dy / d) * force;
+            }
+          }
+
+          p.vx *= 0.82;
+          p.vy *= 0.82;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          ctx.fillStyle = p.col;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.sz, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 4. Supernova Fireworks Particles
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.grav;
+        p.life -= p.decay;
+        if (p.life <= 0) { fxParticles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Warp Flash Overlay
+      if (warpFlash > 0.02) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${warpFlash})`;
+        ctx.fillRect(0, 0, W, H);
+        warpFlash *= 0.88;
+      }
+
+      requestAnimationFrame(renderSpace);
+    }
+
+    // =========================================
+    // 6. STAGE FLOW & BOOT RADAR SEQUENCE
+    // =========================================
+    const bootLines = [
+      `> INITIALIZING COSMIC RADAR v3.12...`,
+      `> SCANNING EARTH ORBIT [DEC 3 ANOMALY]...`,
+      `> TARGET LOCKED: <span class="gold">${PRITHVI_CONFIG.friendName.toUpperCase()}</span>`,
+      `> STATUS: <span class="green">BACHPAN KA LEGEND CONFIRMED ✓</span>`,
+      `> MESSAGE FROM: <span class="gold">${PRITHVI_CONFIG.yourName}</span>`,
+      `> WARP DRIVE READY. PRESS BUTTON BELOW.`
+    ];
+
+    (function runBootLog() {
+      const box = document.getElementById('boot-log');
+      let idx = 0;
+      function nextLine() {
+        if (idx < bootLines.length) {
+          box.innerHTML += bootLines[idx] + '<br>';
+          idx++;
+          setTimeout(nextLine, 360);
+        } else {
+          const btn = document.getElementById('btn-warp');
+          btn.style.opacity = '1';
+          btn.style.pointerEvents = 'auto';
+        }
+      }
+      nextLine();
+    })();
+
+    // Launch Warp Jump -> Planet PRITHVI
+    document.getElementById('btn-warp').addEventListener('click', () => {
+      ensureAudio();
+      playWarpSFX();
+      document.getElementById('btn-audio').style.display = 'block';
+      document.getElementById('ui-boot').classList.add('hidden');
+      document.getElementById('hud-phase').textContent = 'HYPERSPACE WARP ENGAGED';
+      mode = 'warp';
+      warpSpeed = 6;
+
+      const accel = setInterval(() => { warpSpeed = Math.min(58, warpSpeed * 1.18); }, 70);
+      setTimeout(() => {
+        clearInterval(accel);
+        warpFlash = 0.95;
+        mode = 'planet';
+        document.getElementById('hud-phase').textContent = 'ORBITING: PLANET PRITHVI';
+        document.getElementById('ui-planet').classList.add('show');
+        playChime(587);
+      }, 2050);
+    });
+
+    // Planet 360° Drag + Stardust Pointer Tracking
+    canvas.addEventListener('pointerdown', e => {
+      pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true;
+      if (mode === 'planet') {
+        isDragging = true;
+        lastPX = e.clientX; lastPY = e.clientY;
+      } else if (mode === 'final') {
+        spawnFirework(e.clientX, e.clientY, 44);
+      }
+    });
+    window.addEventListener('pointermove', e => {
+      pointer.x = e.clientX; pointer.y = e.clientY;
+      if (mode === 'cake' || mode === 'final') pointer.active = true;
+      if (isDragging && mode === 'planet') {
+        const dx = e.clientX - lastPX;
+        const dy = e.clientY - lastPY;
+        rotY += dx * 0.008;
+        rotX = Math.max(-1.1, Math.min(1.1, rotX + dy * 0.007));
+        velY = dx * 0.003;
+        velX = dy * 0.002;
+        lastPX = e.clientX; lastPY = e.clientY;
+      }
+    });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+
+    // =========================================
+    // 7. SATELLITE POPUPS (MEMORIES, STATS, FLIP)
+    // =========================================
+    const modal = document.getElementById('sat-modal');
+    const mTitle = document.getElementById('modal-title');
+    const mBody = document.getElementById('modal-body');
+
+    document.querySelectorAll('[data-sat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playChime(740);
+        btn.classList.add('done');
+        const id = Number(btn.dataset.sat);
+
+        if (id === 0) {
+          mTitle.textContent = '🛰️ SAT-01: BACHPAN KI YAADEIN';
+          mBody.innerHTML = `<div class="mem-list">${PRITHVI_CONFIG.memories.map(m => `
+            <div class="mem-item">
+              <div class="mem-year">${m.year}</div>
+              <div class="mem-title">${m.title}</div>
+              <div class="mem-desc">${m.desc}</div>
+              ${m.photo ? `<img class="mem-photo" src="${m.photo}" alt="${m.title}" onerror="this.style.display='none'" />` : ''}
+            </div>`).join('')}</div>`;
+        } else if (id === 1) {
+          mTitle.textContent = '📊 SAT-02: PRITHVI LEGEND STATS';
+          mBody.innerHTML = `<div class="stat-box">${PRITHVI_CONFIG.stats.map(s => `
+            <div class="stat-row">
+              <div class="stat-top"><span>${s.label}</span><b>${s.text}</b></div>
+              <div class="stat-bar"><div class="stat-fill" data-w="${s.val}"></div></div>
+            </div>`).join('')}
+            <div class="badge-row">${PRITHVI_CONFIG.badges.map(b => `<span class="ach-badge">${b}</span>`).join('')}</div>
+          </div>`;
+          setTimeout(() => {
+            mBody.querySelectorAll('.stat-fill').forEach(el => { el.style.width = el.dataset.w + '%'; });
+          }, 60);
+        } else if (id === 2) {
+          mTitle.textContent = '⚡ SAT-03: ROAST & TRUTH (TAP TO FLIP)';
+          mBody.innerHTML = `<div class="flip-grid">${PRITHVI_CONFIG.flipCards.map(c => `
+            <div class="flip-card">
+              <div class="flip-inner">
+                <div class="flip-face flip-front"><span>${c.emoji}</span><b>${c.front}</b><small style="color:#94a3b8;font-size:0.7rem;margin-top:4px;">Tap karo</small></div>
+                <div class="flip-face flip-back">${c.back}</div>
+              </div>
+            </div>`).join('')}</div>`;
+          mBody.querySelectorAll('.flip-card').forEach(card => {
+            card.addEventListener('click', () => {
+              card.classList.toggle('flipped');
+              playChime(880);
+            });
+          });
+        }
+        modal.classList.add('open');
+      });
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+    // =========================================
+    // 8. STAGE 2: REAL MIC BLOW + CAKE FINALE
+    // =========================================
+    let candlesLeft = 3;
+    let micStream = null, micRAF = null;
+    let celebrated = false;
+
+    function openCakeStage() {
+      mode = 'cake';
+      warpFlash = 0.45;
+      document.getElementById('ui-planet').classList.remove('show');
+      document.getElementById('ui-final').classList.remove('show');
+      document.getElementById('ui-cake').classList.add('show');
+      document.getElementById('hud-phase').textContent = 'CONSTELLATION & BIRTHDAY CORE';
+      buildConstellationTargets();
+      playChime(659);
+    }
+
+    document.getElementById('btn-go-cake').addEventListener('click', openCakeStage);
+    document.getElementById('btn-back-planet').addEventListener('click', () => {
+      stopMic();
+      mode = 'planet';
+      document.getElementById('ui-cake').classList.remove('show');
+      document.getElementById('ui-planet').classList.add('show');
+      document.getElementById('hud-phase').textContent = 'ORBITING: PLANET PRITHVI';
+    });
+
+    function extinguishOne(candleEl) {
+      if (!candleEl || candleEl.classList.contains('out')) return;
+      candleEl.classList.add('out');
+      candlesLeft--;
+      const rect = candleEl.getBoundingClientRect();
+      // Smoke puff particles
+      for (let i = 0; i < 16; i++) {
+        fxParticles.push({
+          x: rect.left + 7, y: rect.top - 10,
+          vx: (Math.random() - 0.5) * 2.5,
+          vy: -(Math.random() * 3 + 1.5),
+          color: '#cbd5e1', size: Math.random() * 4 + 2,
+          life: 0.9, decay: 0.025, grav: -0.02
+        });
+      }
+      playChime(520 + (3 - candlesLeft) * 140);
+
+      if (candlesLeft === 0 && !celebrated) {
+        celebrated = true;
+        stopMic();
+        launchSupernovaShow();
+        playBirthdaySymphony();
+        document.getElementById('cake-title').textContent = `SUPERNOVA UNLOCKED! HAPPY BIRTHDAY ${PRITHVI_CONFIG.friendName.toUpperCase()}! 🎉`;
+        setTimeout(openFinalLetter, 1750);
+      }
+    }
+
+    document.querySelectorAll('.candle').forEach(c => {
+      c.addEventListener('click', () => extinguishOne(c));
+    });
+
+    // Real Microphone Breath Blow Detector
+    function stopMic() {
+      cancelAnimationFrame(micRAF);
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      document.getElementById('mic-meter').classList.remove('show');
+    }
+
+    document.getElementById('btn-mic').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-mic');
+      try {
+        ensureAudio();
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const src = actx.createMediaStreamSource(micStream);
+        const analyser = actx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+
+        btn.textContent = '💨 Ab Mic Par Phoonk Maaro!';
+        document.getElementById('mic-meter').classList.add('show');
+
+        let blowHold = 0;
+        let cooldown = 0;
+
+        function watchBlow() {
+          if (!micStream || candlesLeft <= 0) return;
+          analyser.getByteFrequencyData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i];
+          const avg = sum / data.length;
+          const pct = Math.min(100, (avg / 75) * 100);
+          document.getElementById('mic-fill').style.width = pct + '%';
+
+          if (cooldown > 0) cooldown--;
+          if (avg > 44 && cooldown === 0) {
+            blowHold++;
+            if (blowHold > 6) {
+              const lit = document.querySelector('.candle:not(.out)');
+              if (lit) extinguishOne(lit);
+              blowHold = 0;
+              cooldown = 22;
+            }
+          } else {
+            blowHold = Math.max(0, blowHold - 1);
+          }
+          micRAF = requestAnimationFrame(watchBlow);
+        }
+        watchBlow();
+      } catch (err) {
+        btn.textContent = '🕯️ Candles Par Tap Karke Bujhao';
+        document.getElementById('cake-sub').textContent = 'Mic access nahi mila — seedha teeno candles par tap kar do!';
+      }
+    });
+
+    // =========================================
+    // 9. STAGE 3: LETTER + VIP PASS PNG GENERATOR
+    // =========================================
+    let letterTyped = false;
+    function openFinalLetter() {
+      mode = 'final';
+      document.getElementById('ui-cake').classList.remove('show');
+      document.getElementById('ui-final').classList.add('show');
+      document.getElementById('hud-phase').textContent = 'HAPPY BIRTHDAY PRITHVI 🎉';
+
+      if (!letterTyped) {
+        letterTyped = true;
+        const box = document.getElementById('letter-body');
+        box.textContent = '';
+        let i = 0;
+        const txt = PRITHVI_CONFIG.letter;
+        function type() {
+          if (i < txt.length) {
+            box.textContent += txt.charAt(i);
+            i++;
+            setTimeout(type, 24);
+          }
+        }
+        type();
+      }
+    }
+
+    document.getElementById('btn-more-fw').addEventListener('click', launchSupernovaShow);
+    document.getElementById('btn-return-3d').addEventListener('click', () => {
+      mode = 'planet';
+      document.getElementById('ui-final').classList.remove('show');
+      document.getElementById('ui-planet').classList.add('show');
+      document.getElementById('hud-phase').textContent = 'ORBITING: PLANET PRITHVI';
+    });
+
+    // Generate High-Res Collectible Cosmic VIP Pass (.PNG)
+    document.getElementById('btn-cert').addEventListener('click', () => {
+      const c = document.createElement('canvas');
+      c.width = 1080; c.height = 1350;
+      const g = c.getContext('2d');
+
+      // Deep Cosmic Card Background
+      const bg = g.createRadialGradient(540, 420, 40, 540, 675, 920);
+      bg.addColorStop(0, '#1e1b4b');
+      bg.addColorStop(0.5, '#090d20');
+      bg.addColorStop(1, '#020308');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, 1080, 1350);
+
+      // Stars
+      for (let i = 0; i < 180; i++) {
+        g.fillStyle = i % 3 === 0 ? '#fbbf24' : '#ffffff';
+        g.globalAlpha = Math.random() * 0.8 + 0.2;
+        g.beginPath();
+        g.arc(Math.random() * 1080, Math.random() * 1350, Math.random() * 2.5 + 0.8, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+
+      // Golden VIP Border
+      g.strokeStyle = '#fbbf24';
+      g.lineWidth = 6;
+      g.strokeRect(48, 48, 984, 1254);
+      g.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+      g.lineWidth = 2;
+      g.strokeRect(66, 66, 948, 1218);
+
+      // Glowing Mini Planet Emblem
+      const pGrad = g.createRadialGradient(510, 350, 20, 540, 380, 165);
+      pGrad.addColorStop(0, '#fbbf24');
+      pGrad.addColorStop(0.45, '#f97316');
+      pGrad.addColorStop(0.85, '#1d4ed8');
+      pGrad.addColorStop(1, '#020617');
+      g.shadowColor = '#fbbf24';
+      g.shadowBlur = 45;
+      g.fillStyle = pGrad;
+      g.beginPath();
+      g.arc(540, 380, 155, 0, Math.PI * 2);
+      g.fill();
+      g.shadowBlur = 0;
+
+      // Tilted Ring
+      g.save();
+      g.translate(540, 380);
+      g.rotate(-0.28);
+      g.strokeStyle = '#fef08a';
+      g.lineWidth = 5;
+      g.beginPath();
+      g.ellipse(0, 0, 260, 62, 0, 0, Math.PI * 2);
+      g.stroke();
+      g.restore();
+
+      // Typography
+      g.textAlign = 'center';
+      g.fillStyle = '#38bdf8';
+      g.font = '700 28px sans-serif';
+      g.fillText('OFFICIAL COSMIC BIRTHDAY PASS', 540, 140);
+
+      g.fillStyle = '#fbbf24';
+      g.font = '900 84px sans-serif';
+      g.fillText(PRITHVI_CONFIG.friendName.toUpperCase(), 540, 680);
+
+      g.fillStyle = '#e2e8f0';
+      g.font = '600 34px sans-serif';
+      g.fillText('PLANET PRITHVI • DAY-1 LEGEND', 540, 745);
+
+      g.fillStyle = '#94a3b8';
+      g.font = '500 28px sans-serif';
+      g.fillText(`BIRTHDAY EDITION: ${PRITHVI_CONFIG.birthdayDate}`, 540, 815);
+
+      // Divider
+      g.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      g.lineWidth = 2;
+      g.beginPath(); g.moveTo(180, 880); g.lineTo(900, 880); g.stroke();
+
+      g.fillStyle = '#f8fafc';
+      g.font = '400 30px sans-serif';
+      g.fillText('"Childhood Friendship — Forever Unbreakable"', 540, 965);
+
+      g.fillStyle = '#34d399';
+      g.font = '700 28px sans-serif';
+      g.fillText('RANK: S-TIER BROTHERHOOD  •  PARTY STATUS: PENDING 🍕', 540, 1055);
+
+      g.fillStyle = '#fbbf24';
+      g.font = '600 26px sans-serif';
+      g.fillText(`CERTIFIED BY: ${PRITHVI_CONFIG.yourName.toUpperCase()}`, 540, 1215);
+
+      const url = c.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Planet_Prithvi_VIP_Pass.png`;
+      a.click();
+    });
+
+    // Boot Canvas
+    resize();
+    renderSpace();
+  </script>
+</body>
+</html>
